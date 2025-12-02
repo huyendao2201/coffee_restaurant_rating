@@ -1,0 +1,282 @@
+@startuml Activity_All
+
+title Sơ đồ Activity - Các luồng chính
+
+' ==================== ĐĂNG KÝ ====================
+newpage Đăng ký tài khoản
+
+start
+:Mở màn hình Đăng ký;
+:Nhập thông tin:
+- Họ tên
+- Email  
+- Mật khẩu
+- Xác nhận mật khẩu;
+:Nhấn "Đăng ký";
+
+if (Validate dữ liệu?) then (Không hợp lệ)
+  :Hiển thị lỗi validation;
+  stop
+else (Hợp lệ)
+  :Gọi Firebase Auth;
+  if (Tạo thành công?) then (Thất bại)
+    :Hiển thị lỗi:
+    Email đã tồn tại;
+    stop
+  else (Thành công)
+    :Tạo document user trong Firestore;
+    :Tự động đăng nhập;
+    :Chuyển đến Home Screen;
+    stop
+  endif
+endif
+
+' ==================== ĐĂNG NHẬP ====================
+newpage Đăng nhập
+
+start
+:Mở màn hình Đăng nhập;
+:Nhập Email và Mật khẩu;
+:Nhấn "Đăng nhập";
+:Gọi Firebase Auth;
+
+if (Xác thực thành công?) then (Thất bại)
+  :Hiển thị lỗi:
+  - Sai email
+  - Sai mật khẩu;
+  stop
+else (Thành công)
+  :Lấy thông tin user từ Firestore;
+  :Đăng ký FCM Token;
+  :Chuyển đến Home Screen;
+  stop
+endif
+
+' ==================== TÌM KIẾM ====================
+newpage Tìm kiếm và xem quán
+
+start
+:Mở Home Screen;
+:Load danh sách quán từ Firestore;
+
+fork
+  :Tìm kiếm theo tên;
+fork again
+  :Lọc theo danh mục/rating;
+fork again
+  :Xem trên bản đồ;
+end fork
+
+:Hiển thị kết quả phù hợp;
+:Chọn một quán;
+:Mở Place Detail Screen;
+
+fork
+  :Xem thông tin chi tiết;
+fork again
+  :Xem đánh giá;
+fork again
+  :Thêm yêu thích;
+fork again
+  :Viết đánh giá;
+fork again
+  :Xem chỉ đường;
+end fork
+
+stop
+
+' ==================== VIẾT ĐÁNH GIÁ ====================
+newpage Viết đánh giá
+
+start
+:Nhấn "Viết đánh giá";
+
+if (Đã đăng nhập?) then (Chưa)
+  :Chuyển đến Login Screen;
+  stop
+else (Rồi)
+  if (Đã đánh giá quán này?) then (Rồi)
+    :Mở form sửa đánh giá cũ;
+  else (Chưa)
+    :Mở form viết đánh giá mới;
+  endif
+  
+  :Chọn rating (1-5 sao);
+  :Nhập nội dung đánh giá;
+  
+  if (Thêm ảnh?) then (Có)
+    :Chọn ảnh từ Camera/Gallery;
+  else (Không)
+  endif
+  
+  :Nhấn "Gửi";
+  :Upload ảnh lên Firebase Storage;
+  :Lưu review vào Firestore;
+  :Cập nhật avgRating của quán;
+  #LightBlue:Firebase Function gửi 
+  notification cho Owner;
+  :Hiển thị thông báo thành công;
+  stop
+endif
+
+' ==================== THÊM QUÁN ====================
+newpage Thêm quán mới
+
+start
+:Nhấn "Thêm quán" từ Profile;
+
+if (Đã đăng nhập?) then (Chưa)
+  :Chuyển đến Login Screen;
+  stop
+else (Rồi)
+  :Mở AddEditPlaceScreen;
+  :Nhập thông tin:
+  - Tên quán (*)
+  - Địa chỉ (*)
+  - Danh mục (*)
+  - SĐT
+  - Mô tả;
+  
+  :Nhấn "Chọn vị trí trên bản đồ";
+  :Mở Location Picker Screen;
+  :Chọn vị trí trên bản đồ;
+  :Xác nhận vị trí;
+  
+  if (Thêm ảnh quán?) then (Có)
+    :Chọn ảnh từ Camera/Gallery
+    (nhiều ảnh);
+  else (Không)
+  endif
+  
+  :Nhấn "Lưu";
+  
+  if (Validate OK?) then (Không)
+    :Hiển thị lỗi validation;
+    stop
+  else (OK)
+    :Upload ảnh lên Firebase Storage;
+    :Lưu place vào Firestore
+    với isApproved = false;
+    :Hiển thị thông báo:
+    "Quán đã gửi, chờ duyệt";
+    stop
+  endif
+endif
+
+' ==================== ADMIN DUYỆT ====================
+newpage Admin duyệt quán
+
+|Admin|
+start
+:Mở Dashboard;
+:Xem số quán chờ duyệt;
+:Mở "Quản lý quán";
+:Chọn tab "Chờ duyệt";
+:Chọn một quán để xem;
+:Xem thông tin quán;
+
+if (Quyết định?) then (Từ chối)
+  :Hiển thị dialog xác nhận;
+  :Xóa quán khỏi Firestore;
+else (Duyệt)
+  :Cập nhật isApproved = true;
+  |System|
+  #LightBlue:Firebase Function gửi
+  notification cho Owner;
+  |Admin|
+  :Quán xuất hiện trong
+  danh sách công khai;
+endif
+
+:Hiển thị thông báo thành công;
+stop
+
+' ==================== BÁO CÁO ====================
+newpage Báo cáo vi phạm
+
+start
+:Nhấn "Báo cáo" từ chi tiết quán;
+
+if (Đã đăng nhập?) then (Chưa)
+  :Chuyển đến Login Screen;
+  stop
+else (Rồi)
+  :Mở Report Screen;
+  :Hiển thị tên quán đang báo cáo;
+  :Chọn loại vi phạm:
+  - Thông tin sai
+  - Đã đóng cửa
+  - Spam
+  - Không phù hợp
+  - Khác;
+  :Nhập mô tả chi tiết (tùy chọn);
+  :Nhấn "Gửi báo cáo";
+  :Lưu report vào Firestore
+  với isRead = false;
+  :Hiển thị thông báo:
+  "Đã gửi báo cáo";
+  :Quay về chi tiết quán;
+  stop
+endif
+
+' ==================== OWNER PHẢN HỒI ====================
+newpage Owner phản hồi đánh giá
+
+|Owner|
+start
+:Nhận notification
+"Có đánh giá mới";
+:Nhấn vào notification;
+:Mở chi tiết quán;
+:Xem đánh giá mới;
+
+if (Muốn phản hồi?) then (Không)
+  stop
+else (Có)
+  :Nhấn "Phản hồi";
+  :Nhập nội dung phản hồi;
+  :Nhấn "Gửi";
+  :Cập nhật ownerReply và
+  ownerReplyAt trong review;
+  |System|
+  #LightBlue:Firebase Function gửi
+  notification cho Reviewer;
+  |Owner|
+  :Hiển thị phản hồi
+  dưới đánh giá;
+  stop
+endif
+
+' ==================== CHỈ ĐƯỜNG ====================
+newpage Xem chỉ đường
+
+start
+:Nhấn "Chỉ đường" từ chi tiết quán;
+:Kiểm tra quyền truy cập vị trí;
+
+if (Có quyền GPS?) then (Không)
+  :Yêu cầu cấp quyền;
+  if (Đồng ý?) then (Từ chối)
+    :Hiển thị thông báo
+    cần quyền vị trí;
+    stop
+  else (Đồng ý)
+  endif
+else (Có)
+endif
+
+:Lấy vị trí hiện tại;
+:Mở Directions Screen;
+:Gọi OSRM API để lấy route;
+:Hiển thị đường đi trên bản đồ
++ Khoảng cách
++ Thời gian;
+
+if (Mở Google Maps?) then (Không)
+  stop
+else (Có)
+  :Mở Google Maps với tọa độ đích;
+  stop
+endif
+
+@enduml

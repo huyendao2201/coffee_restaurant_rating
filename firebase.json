@@ -1,0 +1,39 @@
+{
+  "firestore": {
+    "indexes": "firestore.indexes.json"
+  },
+  "functions": [
+    {
+      "source": "firebase/functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ],
+  "flutter": {
+    "platforms": {
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "coffee-restaurant-rating",
+          "configurations": {
+            "android": "1:833603230120:android:c17ad9bbe4559eb35be59d",
+            "ios": "1:833603230120:ios:9d04e859e7eac04d5be59d",
+            "web": "1:833603230120:web:c67fb47bfdaca9085be59d"
+          }
+        }
+      },
+      "android": {
+        "default": {
+          "projectId": "coffee-restaurant-rating",
+          "appId": "1:833603230120:android:c17ad9bbe4559eb35be59d",
+          "fileOutput": "android/app/google-services.json"
+        }
+      }
+    }
+  }
+}

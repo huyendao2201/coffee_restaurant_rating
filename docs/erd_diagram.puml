@@ -1,0 +1,141 @@
+@startuml ERD_Firestore
+!define TABLE(x) class x << (T,#FFAAAA) >>
+!define PK(x) <b><color:red>x</color></b>
+!define FK(x) <color:blue>x</color>
+
+skinparam class {
+    BackgroundColor White
+    BorderColor Black
+    ArrowColor Black
+}
+
+skinparam classFontSize 12
+skinparam classAttributeFontSize 11
+
+title Sơ đồ ERD - Cơ sở dữ liệu Firestore\nỨng dụng Tìm kiếm Quán Cà phê/Nhà hàng
+
+TABLE(users) {
+    PK(id) : string
+    --
+    name : string
+    email : string
+    avatar : string?
+    role : enum [user|owner|admin]
+    fcmToken : string?
+    createdAt : timestamp
+}
+
+TABLE(places) {
+    PK(id) : string
+    FK(ownerId) : string
+    --
+    name : string
+    address : string
+    latitude : double
+    longitude : double
+    images : string[]
+    avgRating : double
+    reviewCount : int
+    category : enum
+    description : string?
+    phone : string?
+    openingHours : map?
+    isApproved : boolean
+    createdAt : timestamp
+}
+
+TABLE(reviews) {
+    PK(id) : string
+    FK(placeId) : string
+    FK(userId) : string
+    --
+    rating : double [1-5]
+    comment : string
+    images : string[]
+    createdAt : timestamp
+    ownerReply : string?
+    ownerReplyAt : timestamp?
+}
+
+TABLE(favorites) {
+    PK(id) : string
+    FK(userId) : string
+    --
+    placeIds : string[]
+}
+
+TABLE(reports) {
+    PK(id) : string
+    FK(placeId) : string
+    FK(reviewId) : string?
+    FK(userId) : string
+    --
+    type : enum
+    userName : string
+    placeName : string
+    message : string
+    isRead : boolean
+    createdAt : timestamp
+}
+
+TABLE(notifications) {
+    PK(id) : string
+    FK(userId) : string
+    FK(placeId) : string?
+    FK(reviewId) : string?
+    --
+    type : enum
+    title : string
+    body : string
+    isRead : boolean
+    createdAt : timestamp
+}
+
+' Relationships
+users "1" -- "0..*" places : owns >
+users "1" -- "0..*" reviews : writes >
+places "1" -- "0..*" reviews : has >
+users "1" -- "0..1" favorites : has >
+users "1" -- "0..*" reports : submits >
+places "1" -- "0..*" reports : receives >
+reviews "0..1" -- "0..*" reports : receives >
+users "1" -- "0..*" notifications : receives >
+places "0..1" -- "0..*" notifications : related >
+reviews "0..1" -- "0..*" notifications : related >
+
+note bottom of users
+  <b>Indexes:</b>
+  - role (asc)
+  - createdAt (desc)
+  - email (asc)
+end note
+
+note bottom of places
+  <b>Indexes:</b>
+  - isApproved + createdAt
+  - isApproved + category
+  - isApproved + avgRating
+  - ownerId (asc)
+end note
+
+note bottom of reviews
+  <b>Indexes:</b>
+  - placeId + createdAt (desc)
+  - userId + createdAt (desc)
+  - placeId + userId
+end note
+
+note bottom of reports
+  <b>Indexes:</b>
+  - isRead + createdAt (desc)
+  - placeId (asc)
+  - type (asc)
+end note
+
+note bottom of notifications
+  <b>Indexes:</b>
+  - userId + createdAt (desc)
+  - userId + isRead
+end note
+
+@enduml

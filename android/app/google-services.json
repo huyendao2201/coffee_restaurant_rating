@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "833603230120",
+    "project_id": "coffee-restaurant-rating",
+    "storage_bucket": "coffee-restaurant-rating.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:833603230120:android:c17ad9bbe4559eb35be59d",
+        "android_client_info": {
+          "package_name": "com.example.coffee_restaurant_rating"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTP43SFkt7PcSlqYUDSmTuOKLmchEGIRU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

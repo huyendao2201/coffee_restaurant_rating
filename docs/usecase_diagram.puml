@@ -1,0 +1,146 @@
+@startuml UseCase_Diagram
+!theme plain
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam usecase {
+    BackgroundColor<<Guest>> LightBlue
+    BackgroundColor<<User>> LightGreen
+    BackgroundColor<<Owner>> LightYellow
+    BackgroundColor<<Admin>> LightCoral
+}
+
+title Sơ đồ Use Case - Ứng dụng Tìm kiếm Quán Cà phê/Nhà hàng
+
+' === ACTORS ===
+actor "Guest" as Guest
+actor "User" as User
+actor "Owner" as Owner
+actor "Admin" as Admin
+actor "System" as System #LightGray
+
+' === INHERITANCE ===
+Guest <|-- User
+User <|-- Owner
+Owner <|-- Admin
+
+' === SYSTEM BOUNDARY ===
+rectangle "Hệ thống Tìm kiếm Quán Cà phê/Nhà hàng" {
+    
+    ' --- GUEST USE CASES ---
+    package "Xem & Tìm kiếm" <<Rectangle>> {
+        usecase "UC01: Xem danh sách quán" as UC01 <<Guest>>
+        usecase "UC02: Tìm kiếm quán" as UC02 <<Guest>>
+        usecase "UC03: Lọc quán theo\ndanh mục/rating" as UC03 <<Guest>>
+        usecase "UC04: Xem chi tiết quán" as UC04 <<Guest>>
+        usecase "UC08: Xem đánh giá" as UC08 <<Guest>>
+    }
+    
+    package "Bản đồ & Vị trí" <<Rectangle>> {
+        usecase "UC05: Xem bản đồ" as UC05 <<Guest>>
+        usecase "UC06: Xem quán gần đây" as UC06 <<Guest>>
+        usecase "UC07: Xem chỉ đường" as UC07 <<Guest>>
+    }
+    
+    package "Xác thực" <<Rectangle>> {
+        usecase "UC09: Đăng ký tài khoản" as UC09 <<Guest>>
+        usecase "UC10: Đăng nhập" as UC10 <<Guest>>
+        usecase "UC11: Đăng xuất" as UC11 <<User>>
+        usecase "UC12: Quên mật khẩu" as UC12 <<Guest>>
+    }
+    
+    ' --- USER USE CASES ---
+    package "Hồ sơ & Cài đặt" <<Rectangle>> {
+        usecase "UC13: Chỉnh sửa hồ sơ" as UC13 <<User>>
+        usecase "UC21: Cài đặt thông báo" as UC21 <<User>>
+    }
+    
+    package "Đánh giá" <<Rectangle>> {
+        usecase "UC14: Viết đánh giá" as UC14 <<User>>
+        usecase "UC15: Sửa đánh giá" as UC15 <<User>>
+        usecase "UC16: Xóa đánh giá" as UC16 <<User>>
+    }
+    
+    package "Yêu thích" <<Rectangle>> {
+        usecase "UC17: Thêm/Xóa yêu thích" as UC17 <<User>>
+        usecase "UC18: Xem danh sách\nyêu thích" as UC18 <<User>>
+    }
+    
+    package "Báo cáo & Thông báo" <<Rectangle>> {
+        usecase "UC19: Báo cáo vi phạm" as UC19 <<User>>
+        usecase "UC20: Xem thông báo" as UC20 <<User>>
+    }
+    
+    package "Quản lý quán (User/Owner)" <<Rectangle>> {
+        usecase "UC22: Thêm quán mới" as UC22 <<User>>
+        usecase "UC23: Quản lý quán\ncủa tôi" as UC23 <<Owner>>
+        usecase "UC24: Sửa thông tin quán" as UC24 <<Owner>>
+        usecase "UC25: Phản hồi đánh giá" as UC25 <<Owner>>
+    }
+    
+    ' --- ADMIN USE CASES ---
+    package "Quản trị hệ thống" <<Rectangle>> {
+        usecase "UC26: Xem Dashboard\nthống kê" as UC26 <<Admin>>
+        usecase "UC27: Duyệt/Từ chối quán" as UC27 <<Admin>>
+        usecase "UC28: Quản lý quán\n(CRUD)" as UC28 <<Admin>>
+        usecase "UC29: Quản lý\nngười dùng" as UC29 <<Admin>>
+        usecase "UC30: Quản lý\nđánh giá" as UC30 <<Admin>>
+        usecase "UC31: Quản lý\nbáo cáo vi phạm" as UC31 <<Admin>>
+    }
+    
+    ' --- SYSTEM USE CASES ---
+    usecase "Gửi Push Notification" as SYS01 #LightGray
+    usecase "Chọn vị trí trên\nbản đồ" as SYS02 #LightGray
+}
+
+' === GUEST CONNECTIONS ===
+Guest --> UC01
+Guest --> UC02
+Guest --> UC03
+Guest --> UC04
+Guest --> UC05
+Guest --> UC06
+Guest --> UC07
+Guest --> UC08
+Guest --> UC09
+Guest --> UC10
+Guest --> UC12
+
+' === USER CONNECTIONS ===
+User --> UC11
+User --> UC13
+User --> UC14
+User --> UC15
+User --> UC16
+User --> UC17
+User --> UC18
+User --> UC19
+User --> UC20
+User --> UC21
+User --> UC22
+
+' === OWNER CONNECTIONS ===
+Owner --> UC23
+Owner --> UC24
+Owner --> UC25
+
+' === ADMIN CONNECTIONS ===
+Admin --> UC26
+Admin --> UC27
+Admin --> UC28
+Admin --> UC29
+Admin --> UC30
+Admin --> UC31
+
+' === SYSTEM CONNECTIONS ===
+System --> SYS01
+UC14 ..> SYS01 : <<include>>
+UC20 <.. SYS01 : <<include>>
+UC22 ..> SYS02 : <<include>>
+
+' === EXTEND RELATIONSHIPS ===
+UC17 ..> UC04 : <<extend>>
+UC14 ..> UC04 : <<extend>>
+UC19 ..> UC04 : <<extend>>
+UC07 ..> UC04 : <<extend>>
+
+@enduml
